@@ -83,12 +83,14 @@ def test_a_kept_token_survives_a_restart_and_only_its_owner_reads_it(tmp_path, m
 
 
 def test_keep_token_needs_lan_and_without_it_the_token_is_new_each_time(tmp_path, monkeypatch):
+    import click
     from typer.testing import CliRunner
 
     from opendub import cli
 
     r = CliRunner().invoke(cli.app, ["web", "--keep-token", "--no-browser", "--work", str(tmp_path)])
-    assert r.exit_code != 0 and "--keep-token" in r.output
+    # unstyled: on GitHub Actions Rich colours the usage error, splitting the option name
+    assert r.exit_code != 0 and "--keep-token" in click.unstyle(r.output)
     tokens = []
     monkeypatch.setattr("opendub.web.app.serve", lambda app, port, host: tokens.append(host))
     monkeypatch.setattr("opendub.web.app.create_app", lambda work, token=None: tokens.append(token))
