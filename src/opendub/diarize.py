@@ -61,10 +61,10 @@ def installed(home: Path) -> bool:
 
 
 def setup(home: Path) -> None:
-    """Create the Nemotron venv (PyTorch 2.8 with CUDA 12.8, NeMo) and download the model."""
+    """Create the Nemotron venv (PyTorch 2.13 with CUDA 12.9, NeMo) and download the model."""
     python, model = paths(home)
     home.mkdir(parents=True, exist_ok=True)
-    log.info("Creating its venv (Python 3.12, PyTorch 2.8 with CUDA 12.8, NeMo)…")
+    log.info("Creating its venv (Python 3.12, PyTorch 2.13 with CUDA 12.9, NeMo)…")
     env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(python.parent.parent)}
     subprocess.run(["uv", "sync", "--frozen", "--python", "3.12", "--project", str(ENV_PROJECT)], env=env, check=True)
     log.info(f"Downloading {HF_REPO}…")

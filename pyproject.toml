@@ -19,11 +19,11 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-# Voice/music separation: MLX on Apple Silicon, PyTorch (CUDA 12.8 wheels) on Linux
+# Voice/music separation: MLX on Apple Silicon, PyTorch (CUDA 12.9 wheels) on Linux
 separate = [
     "demucs-mlx>=1.6.1; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "demucs>=4.1.0; sys_platform == 'linux'",
-    "torch>=2.7; sys_platform == 'linux'",
+    "torch>=2.13; sys_platform == 'linux'",
 ]
 # Local web frontend: `opendub web`
 web = [
@@ -33,7 +33,7 @@ web = [
 # Voice cloning with Chatterbox Multilingual V3 (not on PyPI yet: pinned GitHub commit)
 clone = [
     "chatterbox-tts",
-    "torch>=2.7",
+    "torch>=2.13",
     "torchaudio>=2.7",
 ]
 
@@ -52,23 +52,24 @@ dev = [
     "ruff==0.17.2",
 ]
 
-# CUDA 12.8 builds of PyTorch: required by RTX 50-series (Blackwell) GPUs
+# CUDA 12.8+ builds of PyTorch: required by RTX 50-series (Blackwell) GPUs. 2026-12-05: CUDA 12.9,
+# the only CUDA 12 index with torch 2.13 (GHSA-rrmf-rvhw-rf47, fixed in 2.13.0). torchaudio comes
+# from PyPI: it ended at 2.11, and its 2.11.1 is pure Python (torch>=2.11), with no CUDA build
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
-torchaudio = [{ index = "pytorch-cu128", marker = "sys_platform == 'linux'" }]
+torch = [{ index = "pytorch-cu129", marker = "sys_platform == 'linux'" }]
 chatterbox-tts = { git = "https://github.com/resemble-ai/chatterbox", rev = "5de7a54aa4e5e2baadb0182dde554908b48b85c2" }
 
 [[tool.uv.index]]
-name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
 explicit = true
 
 [tool.uv]
 # chatterbox-tts pins torch 2.6 (no RTX 50-series support), numpy 1.x and gradio
 # (only used by its demos): lift the pins and drop gradio
 override-dependencies = [
-    "torch>=2.7",
-    "torchaudio>=2.7",
+    "torch>=2.13",
+    "torchaudio>=2.11.1",
     "numpy>=2.4.6",
     "gradio; sys_platform == 'never'",
     # 2026-12-04: it also pins transformers 5.2.0 and diffusers 0.29.0, both with high

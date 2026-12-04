@@ -5,7 +5,8 @@
 # these are the dependencies its inference needs. Its requirements.txt pins
 # torch 2.3.1 (CUDA 12.1, no RTX 50-series kernels) and carries training and
 # serving packages; the versions below were checked on an RTX 5080 (sm_120)
-# with the benchmark in docs/bench (docs/v2-plan.md, 2026-10-25).
+# with the benchmark in docs/bench (docs/v2-plan.md, 2026-10-25). The 2026-12-05 moves (torch 2.13
+# with CUDA 12.9, transformers 5) were checked on CPU only, not on that GPU yet.
 [project]
 name = "opendub-cosyvoice-env"
 version = "0"
@@ -14,9 +15,13 @@ requires-python = ">=3.11.5,<3.12"
 dependencies = [
     # 2026-10-25: 2.8.0+cu128, the first CUDA 12.8 build checked on sm_120 (its repo pins 2.3.1).
     # 2026-12-04: 2.11.0+cu128 for security advisories (fixed in 2.9.1 and 2.10.0), the newest
-    # CUDA 12.8 build and the one OpenDub's own venv runs Chatterbox with on the RTX 5080
-    "torch==2.11.0",
-    "torchaudio==2.11.0",
+    # CUDA 12.8 build and the one OpenDub's own venv runs Chatterbox with on the RTX 5080.
+    # 2026-12-05: 2.13.0+cu129 for GHSA-rrmf-rvhw-rf47 (fixed in 2.13.0): there is no 2.13 build
+    # for CUDA 12.8; 12.9 still runs sm_120 and keeps onnxruntime-gpu's CUDA 12 libraries.
+    # torchaudio ended at 2.11 and its 2.11.1 is pure Python (PyPI, torch>=2.11): no CUDA build
+    # to match. Not run on a GPU yet
+    "torch==2.13.0",
+    "torchaudio==2.11.1",
     # 2026-10-25: as in its requirements.txt, except where marked 2026-12-04: raised to the
     # first release with the fixes for their security advisories (Dependabot)
     "conformer==0.3.2",
@@ -34,9 +39,10 @@ dependencies = [
     "pydantic==2.7.0",
     "pyworld==0.3.4",
     "soundfile==0.12.1",
-    # 2026-12-04: the last 4.x; the remaining advisories are fixed only in 5.x, whose cache
-    # and tokenizer APIs this commit of CosyVoice predates (llm.py indexes the KV cache as tuples)
-    "transformers==4.57.6",
+    # 2026-12-05: 5.x for the advisories fixed only there (GHSA-29pf-2h5f-8g72, GHSA-fgcw-684q-jj6r,
+    # GHSA-xrqw-3rrv-vx5w...); the release NeMo's venv already runs. This commit of CosyVoice
+    # predates its cache API: workers/cosyvoice_worker.py bridges it (transformers5_compat)
+    "transformers==5.20.2",
     "x-transformers==2.11.24",
     "wetext==0.0.4",
     "wget==3.2",
@@ -50,8 +56,10 @@ dependencies = [
     "onnxruntime-gpu==1.22.0",
     # 2026-10-25: its 20231117 no longer builds (setup.py imports pkg_resources); same API
     "openai-whisper==20250625",
-    # 2026-10-25: pkg_resources, which lightning 2.2 still imports, is gone from setuptools 81
-    "setuptools<81",
+    # 2026-10-25: pkg_resources, which lightning 2.2 still imports, is gone from setuptools 81.
+    # 2026-12-05: 84.1 or later for GHSA-h35f-9h28-mq5c and GHSA-xmj3-9gf7-h52w; lightning 2.6 no
+    # longer imports pkg_resources, and pyworld's one call gets a stand-in in workers/cosyvoice_worker.py
+    "setuptools>=84.1.0",
 ]
 # Left out from its requirements.txt: deepspeed, tensorrt (training and its TensorRT
 # path), gradio, fastapi, uvicorn, grpcio (its demos and servers), tensorboard.
@@ -60,10 +68,9 @@ dependencies = [
 package = false
 
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128" }]
-torchaudio = [{ index = "pytorch-cu128" }]
+torch = [{ index = "pytorch-cu129" }]
 
 [[tool.uv.index]]
-name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
 explicit = true

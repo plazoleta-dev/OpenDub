@@ -10,9 +10,11 @@ version = "0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
     # 2026-10-25: 2.8.0+cu128, as the voice engines' venvs. 2026-12-04: 2.11.0+cu128, the newest
-    # CUDA 12.8 build, for security advisories fixed in 2.9.1 and 2.10.0
-    "torch==2.11.0",
-    "torchaudio==2.11.0",
+    # CUDA 12.8 build, for security advisories fixed in 2.9.1 and 2.10.0. 2026-12-05: 2.13.0+cu129
+    # for GHSA-rrmf-rvhw-rf47 (no 2.13 build for CUDA 12.8; 12.9 still runs sm_120), with the
+    # pure-Python torchaudio 2.11.1 from PyPI (torchaudio ended at 2.11). Not run on a GPU yet
+    "torch==2.13.0",
+    "torchaudio==2.11.1",
     # 2026-10-25: NVIDIA-NeMo/Speech main, the first with Nemotron 3 Diarization
     "nemo-toolkit[asr] @ git+https://github.com/NVIDIA-NeMo/Speech.git@68a12fc5e469614abd23b25ff9cfcb822aa0be93",
     "huggingface_hub",
@@ -32,10 +34,9 @@ override-dependencies = [
 ]
 
 [tool.uv.sources]
-torch = [{ index = "pytorch-cu128" }]
-torchaudio = [{ index = "pytorch-cu128" }]
+torch = [{ index = "pytorch-cu129" }]
 
 [[tool.uv.index]]
-name = "pytorch-cu128"
-url = "https://download.pytorch.org/whl/cu128"
+name = "pytorch-cu129"
+url = "https://download.pytorch.org/whl/cu129"
 explicit = true

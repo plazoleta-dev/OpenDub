@@ -33,8 +33,8 @@ uv sync
 ```
 
 Voice/music separation (`--separate`) needs an optional extra: it installs
-demucs-mlx on Apple Silicon, and demucs with PyTorch (CUDA 12.8 wheels, which RTX
-50-series GPUs require) on Linux:
+demucs-mlx on Apple Silicon, and demucs with PyTorch (CUDA 12.9 wheels; RTX
+50-series GPUs need 12.8 or later) on Linux:
 
 ```bash
 uv sync --extra separate
