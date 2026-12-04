@@ -71,11 +71,20 @@ override-dependencies = [
     "torchaudio>=2.7",
     "numpy>=2.4.6",
     "gradio; sys_platform == 'never'",
+    # 2026-12-04: it also pins transformers 5.2.0 and diffusers 0.29.0, both with high
+    # advisories (remote code execution, trust_remote_code bypass); lift to the fixed releases.
+    # (diffusers 0.38 needs a newer safetensors than its 0.5.3 pin). Drop these three once a
+    # chatterbox commit with those versions or later is pinned above
+    "transformers>=5.10.1",  # 5.10.0 is yanked
+    "diffusers>=0.38.0",
+    "safetensors>=0.5.3",
 ]
-# Supported platforms: Apple Silicon Macs and Linux (with or without an NVIDIA GPU)
+# Supported platforms: Apple Silicon Macs and Linux (with or without an NVIDIA GPU), on
+# Python 3.11 to 3.14: onnxruntime (faster-whisper) has no wheels for Python 3.15 on macOS
+# yet, and uv can't lock a 3.15 split without them. Lift the bound when it does.
 environments = [
-    "sys_platform == 'darwin' and platform_machine == 'arm64'",
-    "sys_platform == 'linux'",
+    "sys_platform == 'darwin' and platform_machine == 'arm64' and python_full_version < '3.15'",
+    "sys_platform == 'linux' and python_full_version < '3.15'",
 ]
 
 [tool.pytest.ini_options]

@@ -9,9 +9,10 @@ name = "opendub-nemotron-env"
 version = "0"
 requires-python = ">=3.12,<3.13"
 dependencies = [
-    # 2026-10-25: 2.8.0+cu128, as the voice engines' venvs
-    "torch==2.8.0",
-    "torchaudio==2.8.0",
+    # 2026-10-25: 2.8.0+cu128, as the voice engines' venvs. 2026-12-04: 2.11.0+cu128, the newest
+    # CUDA 12.8 build, for security advisories fixed in 2.9.1 and 2.10.0
+    "torch==2.11.0",
+    "torchaudio==2.11.0",
     # 2026-10-25: NVIDIA-NeMo/Speech main, the first with Nemotron 3 Diarization
     "nemo-toolkit[asr] @ git+https://github.com/NVIDIA-NeMo/Speech.git@68a12fc5e469614abd23b25ff9cfcb822aa0be93",
     "huggingface_hub",
@@ -22,6 +23,13 @@ package = false
 # Linux with an NVIDIA GPU only (the model card's platform). NeMo's own pyproject sends torch
 # to the CPU index on other systems, which would clash with the CUDA index in a universal lock
 environments = ["sys_platform == 'linux'"]
+# 2026-12-04: this NeMo commit caps hydra-core at 1.3.2 and lightning at 2.4.0, both with
+# security advisories (fixed in 1.3.6 and 2.6.6); NeMo's main has since moved to these same
+# ranges. Drop them when NEMO_REV is moved to a commit that requires them
+override-dependencies = [
+    "hydra-core>=1.3.8,<1.4",
+    "lightning>=2.6.6,<2.7",
+]
 
 [tool.uv.sources]
 torch = [{ index = "pytorch-cu128" }]
