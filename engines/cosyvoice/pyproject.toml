@@ -21,7 +21,7 @@ dependencies = [
     # first release with the fixes for their security advisories (Dependabot)
     "conformer==0.3.2",
     "diffusers==0.38.0",  # 2026-12-04
-    "hydra-core==1.3.6",  # 2026-12-04
+    "hydra-core==1.3.8",  # 2026-12-04
     "HyperPyYAML==1.2.3",
     "inflect==7.3.1",
     "librosa==0.10.2",
