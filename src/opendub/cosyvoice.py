@@ -57,7 +57,7 @@ def setup(home: Path) -> None:
         subprocess.run(["git", "clone", "-q", REPO_URL, str(repo)], check=True)
     subprocess.run(["git", "-C", str(repo), "checkout", "-q", REPO_REV], check=True)
     subprocess.run(["git", "-C", str(repo), "submodule", "update", "-q", "--init", "--recursive"], check=True)
-    log.info("Creating its venv (Python 3.11, PyTorch 2.8 with CUDA 12.8)…")
+    log.info("Creating its venv (Python 3.11, PyTorch 2.13 with CUDA 12.9)…")
     env = {**os.environ, "UV_PROJECT_ENVIRONMENT": str(python.parent.parent)}
     subprocess.run(["uv", "sync", "--frozen", "--python", "3.11", "--project", str(ENV_PROJECT)], env=env, check=True)
     log.info(f"Downloading {HF_REPO} weights…")
