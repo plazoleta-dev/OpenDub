@@ -35,7 +35,7 @@ dependencies = [
     "omegaconf==2.3.0",
     "onnx==1.22.0",  # 2026-12-04
     "protobuf==5.29.6",  # 2026-12-04
-    "pyarrow==23.0.1",  # 2026-12-04
+    "pyarrow==26.0.1",  # 2026-12-04
     "pydantic==2.7.0",
     "pyworld==0.3.4",
     "soundfile==0.12.1",
